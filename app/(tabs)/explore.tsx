@@ -17,6 +17,8 @@ import { useThemeColor } from '@/hooks/use-theme-color';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { Colors } from '@/constants/theme';
 
+type ProgressFilter = 'all' | 'unseen' | 'seen';
+
 function normalizeQuery(q: string): string {
   return q.trim().toLowerCase();
 }
@@ -43,8 +45,10 @@ export default function GlobalSearchScreen() {
   const insets = useSafeAreaInsets();
   const colorScheme = useColorScheme();
   const [query, setQuery] = useState('');
+  const [progressFilter, setProgressFilter] = useState<ProgressFilter>('all');
   const allCards = useFlashcardStore((s) => s.cards);
   const decks = useFlashcardStore((s) => s.decks);
+  const progressByCardId = useFlashcardStore((s) => s.progressByCardId);
 
   const borderColor = useThemeColor(
     { light: '#E8E8E8', dark: '#2C2C2E' },
@@ -70,11 +74,19 @@ export default function GlobalSearchScreen() {
 
   const filtered = useMemo(() => {
     const q = normalizeQuery(query);
-    if (!q) return [...allCards];
-    return allCards.filter((c) =>
-      cardMatchesQuery(c, q, deckTitleLowerById.get(c.deckId) ?? ''),
-    );
-  }, [allCards, query, deckTitleLowerById]);
+    const base = q
+      ? allCards.filter((c) =>
+          cardMatchesQuery(c, q, deckTitleLowerById.get(c.deckId) ?? ''),
+        )
+      : [...allCards];
+
+    if (progressFilter === 'all') return base;
+    return base.filter((c) => {
+      const timesReviewed = progressByCardId[c.id]?.timesReviewed ?? 0;
+      const seen = timesReviewed > 0;
+      return progressFilter === 'seen' ? seen : !seen;
+    });
+  }, [allCards, deckTitleLowerById, progressByCardId, progressFilter, query]);
 
   return (
     <ThemedView style={styles.screen}>
@@ -104,6 +116,39 @@ export default function GlobalSearchScreen() {
         />
       </View>
 
+      <View style={styles.filterRow}>
+        <Pressable
+          onPress={() => setProgressFilter('all')}
+          style={({ pressed }) => [
+            styles.filterChip,
+            { borderColor },
+            progressFilter === 'all' && styles.filterChipActive,
+            pressed && styles.pressed,
+          ]}>
+          <ThemedText style={styles.filterChipText}>전체</ThemedText>
+        </Pressable>
+        <Pressable
+          onPress={() => setProgressFilter('unseen')}
+          style={({ pressed }) => [
+            styles.filterChip,
+            { borderColor },
+            progressFilter === 'unseen' && styles.filterChipActive,
+            pressed && styles.pressed,
+          ]}>
+          <ThemedText style={styles.filterChipText}>미학습</ThemedText>
+        </Pressable>
+        <Pressable
+          onPress={() => setProgressFilter('seen')}
+          style={({ pressed }) => [
+            styles.filterChip,
+            { borderColor },
+            progressFilter === 'seen' && styles.filterChipActive,
+            pressed && styles.pressed,
+          ]}>
+          <ThemedText style={styles.filterChipText}>학습함</ThemedText>
+        </Pressable>
+      </View>
+
       <FlatList
         data={filtered}
         keyExtractor={(item) => item.id}
@@ -115,11 +160,11 @@ export default function GlobalSearchScreen() {
         ListHeaderComponent={
           query.trim() ? (
             <ThemedText style={styles.resultCount}>
-              결과 {filtered.length}건
+              결과 {filtered.length}건 · {progressFilterLabel(progressFilter)}
             </ThemedText>
           ) : (
             <ThemedText style={styles.resultCount}>
-              전체 {allCards.length}장 · 검색어를 입력하세요
+              전체 {allCards.length}장 · {progressFilterLabel(progressFilter)}
             </ThemedText>
           )
         }
@@ -140,6 +185,9 @@ export default function GlobalSearchScreen() {
             <ThemedText numberOfLines={1} style={styles.backPreview}>
               {item.back}
             </ThemedText>
+            <ThemedText style={styles.progressLine}>
+              {renderProgressText(progressByCardId[item.id])}
+            </ThemedText>
           </Pressable>
         )}
         ListEmptyComponent={
@@ -150,6 +198,20 @@ export default function GlobalSearchScreen() {
       />
     </ThemedView>
   );
+}
+
+function progressFilterLabel(filter: ProgressFilter): string {
+  if (filter === 'unseen') return '미학습만';
+  if (filter === 'seen') return '학습한 것만';
+  return '전체';
+}
+
+function renderProgressText(progress: { timesReviewed: number; timesCorrect: number } | undefined): string {
+  if (!progress || (progress.timesReviewed ?? 0) === 0) return '미학습';
+  const reviewed = progress.timesReviewed ?? 0;
+  const correct = progress.timesCorrect ?? 0;
+  const acc = reviewed > 0 ? Math.round((correct / reviewed) * 100) : 0;
+  return `복습 ${reviewed}회 · 정답률 ${acc}%`;
 }
 
 const styles = StyleSheet.create({
@@ -168,6 +230,28 @@ const styles = StyleSheet.create({
   inputWrap: {
     paddingHorizontal: 16,
     marginBottom: 8,
+  },
+  filterRow: {
+    flexDirection: 'row',
+    paddingHorizontal: 16,
+    gap: 8,
+    marginBottom: 8,
+  },
+  filterChip: {
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  filterChipActive: {
+    backgroundColor: '#0a7ea4',
+    borderColor: '#0a7ea4',
+  },
+  filterChipText: {
+    fontSize: 13,
+  },
+  pressed: {
+    opacity: 0.85,
   },
   search: {
     borderWidth: 1,
@@ -198,6 +282,11 @@ const styles = StyleSheet.create({
   backPreview: {
     fontSize: 14,
     opacity: 0.8,
+  },
+  progressLine: {
+    fontSize: 12,
+    opacity: 0.65,
+    marginTop: 4,
   },
   empty: {
     textAlign: 'center',

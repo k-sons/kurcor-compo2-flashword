@@ -37,6 +37,7 @@ export default function DeckCardsScreen() {
   const [query, setQuery] = useState('');
   const getDeckById = useFlashcardStore((s) => s.getDeckById);
   const getCardsByDeckId = useFlashcardStore((s) => s.getCardsByDeckId);
+  const progressByCardId = useFlashcardStore((s) => s.progressByCardId);
 
   const borderColor = useThemeColor(
     { light: '#E8E8E8', dark: '#2C2C2E' },
@@ -122,6 +123,9 @@ export default function DeckCardsScreen() {
             <ThemedText numberOfLines={1} style={styles.cardBackPreview}>
               {item.back}
             </ThemedText>
+            <ThemedText style={styles.progressLine}>
+              {renderProgressText(progressByCardId[item.id])}
+            </ThemedText>
             {item.tags.length > 0 ? (
               <ThemedText style={styles.tags}>{item.tags.join(' · ')}</ThemedText>
             ) : null}
@@ -133,6 +137,14 @@ export default function DeckCardsScreen() {
       />
     </ThemedView>
   );
+}
+
+function renderProgressText(progress: { timesReviewed: number; timesCorrect: number } | undefined): string {
+  if (!progress || (progress.timesReviewed ?? 0) === 0) return '미학습';
+  const reviewed = progress.timesReviewed ?? 0;
+  const correct = progress.timesCorrect ?? 0;
+  const acc = reviewed > 0 ? Math.round((correct / reviewed) * 100) : 0;
+  return `복습 ${reviewed}회 · 정답률 ${acc}%`;
 }
 
 const styles = StyleSheet.create({
@@ -187,6 +199,11 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   tags: {
+    fontSize: 12,
+    opacity: 0.65,
+    marginTop: 4,
+  },
+  progressLine: {
     fontSize: 12,
     opacity: 0.65,
     marginTop: 4,
