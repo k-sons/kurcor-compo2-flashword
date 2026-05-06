@@ -1,98 +1,96 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { getDeckStudySummary, getDecks } from '@/data';
+import { useThemeColor } from '@/hooks/use-theme-color';
 
-export default function HomeScreen() {
+export default function DeckListScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const decks = getDecks();
+  const borderColor = useThemeColor(
+    { light: '#E8E8E8', dark: '#2C2C2E' },
+    'text',
+  );
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
+    <ThemedView style={styles.screen}>
+      <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
+        <ThemedText type="title">단어장</ThemedText>
+        <ThemedText style={styles.sub}>
+          덱을 선택해 카드 목록·학습으로 이동합니다.
         </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
-
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      </View>
+      <FlatList
+        data={decks}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={{
+          paddingHorizontal: 16,
+          paddingBottom: insets.bottom + 24,
+          gap: 10,
+        }}
+        renderItem={({ item }) => {
+          const { studiedCount, total } = getDeckStudySummary(item.id);
+          const pct = total > 0 ? Math.round((studiedCount / total) * 100) : 0;
+          return (
+            <Pressable
+              onPress={() => router.push(`/deck/${item.id}`)}
+              style={({ pressed }) => [
+                styles.deckCard,
+                { borderColor },
+                pressed && styles.deckCardPressed,
+              ]}>
+              <ThemedText type="subtitle">{item.title}</ThemedText>
+              <ThemedText style={styles.desc} numberOfLines={2}>
+                {item.description}
+              </ThemedText>
+              <View style={styles.row}>
+                <ThemedText style={styles.meta}>
+                  카드 {item.cardCount}장 · 복습 기록 {studiedCount}/{total} ({pct}%)
+                </ThemedText>
+              </View>
+            </Pressable>
+          );
+        }}
+      />
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  screen: {
+    flex: 1,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  header: {
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+    gap: 6,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  sub: {
+    opacity: 0.75,
+    fontSize: 15,
+  },
+  deckCard: {
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 16,
+    gap: 6,
+  },
+  deckCardPressed: {
+    opacity: 0.88,
+  },
+  desc: {
+    fontSize: 15,
+    opacity: 0.85,
+  },
+  row: {
+    marginTop: 4,
+  },
+  meta: {
+    fontSize: 13,
+    opacity: 0.65,
   },
 });

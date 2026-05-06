@@ -1,0 +1,385 @@
+{
+  "decks": [
+    {
+      "id": "deck-1",
+      "title": "일상 회화",
+      "description": "자주 쓰는 표현",
+      "createdAt": "2026-05-01T09:00:00.000Z",
+      "cardCount": 9
+    },
+    {
+      "id": "deck-2",
+      "title": "개발 용어",
+      "description": "프로그래밍 영단어",
+      "createdAt": "2026-05-02T10:00:00.000Z",
+      "cardCount": 9
+    },
+    {
+      "id": "deck-3",
+      "title": "여행",
+      "description": "공항·숙소·길찾기",
+      "createdAt": "2026-05-03T11:00:00.000Z",
+      "cardCount": 7
+    },
+    {
+      "id": "deck-4",
+      "title": "쇼핑·카페",
+      "description": "매장·메뉴·결제",
+      "createdAt": "2026-05-04T08:00:00.000Z",
+      "cardCount": 6
+    },
+    {
+      "id": "deck-5",
+      "title": "감정·형용사",
+      "description": "기분·묘사",
+      "createdAt": "2026-05-04T09:00:00.000Z",
+      "cardCount": 5
+    }
+  ],
+  "cards": [
+    {
+      "id": "card-1",
+      "deckId": "deck-1",
+      "front": "Nice to meet you.",
+      "back": "만나서 반가워요.",
+      "tags": ["인사", "기초"],
+      "createdAt": "2026-05-01T09:10:00.000Z"
+    },
+    {
+      "id": "card-2",
+      "deckId": "deck-1",
+      "front": "How are you?",
+      "back": "어떻게 지내요?",
+      "tags": ["인사"],
+      "createdAt": "2026-05-01T09:11:00.000Z"
+    },
+    {
+      "id": "card-3",
+      "deckId": "deck-1",
+      "front": "Could you help me?",
+      "back": "도와주실 수 있나요?",
+      "tags": ["요청"],
+      "createdAt": "2026-05-01T09:12:00.000Z"
+    },
+    {
+      "id": "card-4",
+      "deckId": "deck-1",
+      "front": "I'll get back to you.",
+      "back": "다시 연락드릴게요.",
+      "tags": ["업무"],
+      "createdAt": "2026-05-01T09:13:00.000Z"
+    },
+    {
+      "id": "card-10",
+      "deckId": "deck-1",
+      "front": "What time is it?",
+      "back": "지금 몇 시예요?",
+      "tags": ["기초", "시간"],
+      "createdAt": "2026-05-01T09:14:00.000Z"
+    },
+    {
+      "id": "card-11",
+      "deckId": "deck-1",
+      "front": "I'm sorry, I'm late.",
+      "back": "죄송해요, 늦었어요.",
+      "tags": ["사과"],
+      "createdAt": "2026-05-01T09:15:00.000Z"
+    },
+    {
+      "id": "card-12",
+      "deckId": "deck-1",
+      "front": "See you tomorrow.",
+      "back": "내일 봐요.",
+      "tags": ["인사"],
+      "createdAt": "2026-05-01T09:16:00.000Z"
+    },
+    {
+      "id": "card-13",
+      "deckId": "deck-1",
+      "front": "I don't understand.",
+      "back": "이해가 안 돼요.",
+      "tags": ["학습"],
+      "createdAt": "2026-05-01T09:17:00.000Z"
+    },
+    {
+      "id": "card-14",
+      "deckId": "deck-1",
+      "front": "Can I have the bill, please?",
+      "back": "계산서 주세요.",
+      "tags": ["식당"],
+      "createdAt": "2026-05-01T09:18:00.000Z"
+    },
+    {
+      "id": "card-5",
+      "deckId": "deck-2",
+      "front": "refactor",
+      "back": "리팩터링 — 동작은 같게 두고 코드 구조만 개선",
+      "tags": ["유지보수"],
+      "createdAt": "2026-05-02T10:05:00.000Z"
+    },
+    {
+      "id": "card-6",
+      "deckId": "deck-2",
+      "front": "state",
+      "back": "상태 — 화면에 반영되는 데이터",
+      "tags": ["React", "기초"],
+      "createdAt": "2026-05-02T10:06:00.000Z"
+    },
+    {
+      "id": "card-7",
+      "deckId": "deck-2",
+      "front": "async",
+      "back": "비동기 — 결과를 기다리지 않고 나중에 이어 처리",
+      "tags": ["JS"],
+      "createdAt": "2026-05-02T10:07:00.000Z"
+    },
+    {
+      "id": "card-15",
+      "deckId": "deck-2",
+      "front": "props",
+      "back": "부모가 자식에게 넘기는 읽기 전용 인자",
+      "tags": ["React", "기초"],
+      "createdAt": "2026-05-02T10:08:00.000Z"
+    },
+    {
+      "id": "card-16",
+      "deckId": "deck-2",
+      "front": "dependency",
+      "back": "의존성 — 내 프로젝트가 빌드·실행에 필요로 하는 외부 패키지",
+      "tags": ["도구"],
+      "createdAt": "2026-05-02T10:09:00.000Z"
+    },
+    {
+      "id": "card-17",
+      "deckId": "deck-2",
+      "front": "immutable",
+      "back": "불변 — 만들면 내용을 바꾸지 않고 새 값으로 교체",
+      "tags": ["패턴"],
+      "createdAt": "2026-05-02T10:10:00.000Z"
+    },
+    {
+      "id": "card-18",
+      "deckId": "deck-2",
+      "front": "callback",
+      "back": "콜백 — 일이 끝난 뒤 호출해 달라고 넘기는 함수",
+      "tags": ["JS"],
+      "createdAt": "2026-05-02T10:11:00.000Z"
+    },
+    {
+      "id": "card-19",
+      "deckId": "deck-2",
+      "front": "bundle",
+      "back": "번들 — 배포용으로 묶어 둔 JS·에셋 묶음",
+      "tags": ["빌드"],
+      "createdAt": "2026-05-02T10:12:00.000Z"
+    },
+    {
+      "id": "card-20",
+      "deckId": "deck-2",
+      "front": "Metro",
+      "back": "React Native 기본 번들러·개발 서버",
+      "tags": ["RN"],
+      "createdAt": "2026-05-02T10:13:00.000Z"
+    },
+    {
+      "id": "card-8",
+      "deckId": "deck-3",
+      "front": "boarding pass",
+      "back": "탑승권",
+      "tags": ["공항"],
+      "createdAt": "2026-05-03T11:00:00.000Z"
+    },
+    {
+      "id": "card-9",
+      "deckId": "deck-3",
+      "front": "reservation",
+      "back": "예약",
+      "tags": ["숙소"],
+      "createdAt": "2026-05-03T11:01:00.000Z"
+    },
+    {
+      "id": "card-21",
+      "deckId": "deck-3",
+      "front": "customs",
+      "back": "세관",
+      "tags": ["공항"],
+      "createdAt": "2026-05-03T11:02:00.000Z"
+    },
+    {
+      "id": "card-22",
+      "deckId": "deck-3",
+      "front": "gate",
+      "back": "탑승구",
+      "tags": ["공항"],
+      "createdAt": "2026-05-03T11:03:00.000Z"
+    },
+    {
+      "id": "card-23",
+      "deckId": "deck-3",
+      "front": "Where is the subway?",
+      "back": "지하철역이 어디예요?",
+      "tags": ["길찾기"],
+      "createdAt": "2026-05-03T11:04:00.000Z"
+    },
+    {
+      "id": "card-24",
+      "deckId": "deck-3",
+      "front": "single room",
+      "back": "싱글룸",
+      "tags": ["숙소"],
+      "createdAt": "2026-05-03T11:05:00.000Z"
+    },
+    {
+      "id": "card-25",
+      "deckId": "deck-3",
+      "front": "travel insurance",
+      "back": "여행자 보험",
+      "tags": ["준비"],
+      "createdAt": "2026-05-03T11:06:00.000Z"
+    },
+    {
+      "id": "card-26",
+      "deckId": "deck-4",
+      "front": "Do you have this in a different size?",
+      "back": "다른 사이즈 있나요?",
+      "tags": ["쇼핑"],
+      "createdAt": "2026-05-04T08:10:00.000Z"
+    },
+    {
+      "id": "card-27",
+      "deckId": "deck-4",
+      "front": "I'll take this one.",
+      "back": "이걸로 할게요.",
+      "tags": ["쇼핑"],
+      "createdAt": "2026-05-04T08:11:00.000Z"
+    },
+    {
+      "id": "card-28",
+      "deckId": "deck-4",
+      "front": "iced americano",
+      "back": "아이스 아메리카노",
+      "tags": ["카페"],
+      "createdAt": "2026-05-04T08:12:00.000Z"
+    },
+    {
+      "id": "card-29",
+      "deckId": "deck-4",
+      "front": "for here or to go?",
+      "back": "매장에서 드실까요, 포장일까요?",
+      "tags": ["카페"],
+      "createdAt": "2026-05-04T08:13:00.000Z"
+    },
+    {
+      "id": "card-30",
+      "deckId": "deck-4",
+      "front": "receipt",
+      "back": "영수증",
+      "tags": ["결제"],
+      "createdAt": "2026-05-04T08:14:00.000Z"
+    },
+    {
+      "id": "card-31",
+      "deckId": "deck-4",
+      "front": "cash or card?",
+      "back": "현금이에요, 카드예요?",
+      "tags": ["결제"],
+      "createdAt": "2026-05-04T08:15:00.000Z"
+    },
+    {
+      "id": "card-32",
+      "deckId": "deck-5",
+      "front": "relieved",
+      "back": "안도한",
+      "tags": ["감정"],
+      "createdAt": "2026-05-04T09:10:00.000Z"
+    },
+    {
+      "id": "card-33",
+      "deckId": "deck-5",
+      "front": "exhausted",
+      "back": "기진맥진한",
+      "tags": ["감정"],
+      "createdAt": "2026-05-04T09:11:00.000Z"
+    },
+    {
+      "id": "card-34",
+      "deckId": "deck-5",
+      "front": "generous",
+      "back": "관대한",
+      "tags": ["성격"],
+      "createdAt": "2026-05-04T09:12:00.000Z"
+    },
+    {
+      "id": "card-35",
+      "deckId": "deck-5",
+      "front": "awkward",
+      "back": "어색한",
+      "tags": ["묘사"],
+      "createdAt": "2026-05-04T09:13:00.000Z"
+    },
+    {
+      "id": "card-36",
+      "deckId": "deck-5",
+      "front": "grateful",
+      "back": "감사한",
+      "tags": ["감정"],
+      "createdAt": "2026-05-04T09:14:00.000Z"
+    }
+  ],
+  "progressByCardId": {
+    "card-1": {
+      "lastReviewedAt": "2026-05-05T08:00:00.000Z",
+      "correctStreak": 2,
+      "timesReviewed": 5,
+      "timesCorrect": 4,
+      "easeFactor": 2.5,
+      "intervalDays": 1,
+      "nextReviewAt": "2026-05-06T08:00:00.000Z"
+    },
+    "card-2": {
+      "lastReviewedAt": "2026-05-05T09:00:00.000Z",
+      "correctStreak": 0,
+      "timesReviewed": 3,
+      "timesCorrect": 1,
+      "easeFactor": 2.3,
+      "intervalDays": 0,
+      "nextReviewAt": "2026-05-05T20:00:00.000Z"
+    },
+    "card-5": {
+      "lastReviewedAt": null,
+      "correctStreak": 0,
+      "timesReviewed": 0,
+      "timesCorrect": 0,
+      "easeFactor": 2.5,
+      "intervalDays": 0,
+      "nextReviewAt": null
+    },
+    "card-10": {
+      "lastReviewedAt": "2026-05-05T12:00:00.000Z",
+      "correctStreak": 1,
+      "timesReviewed": 2,
+      "timesCorrect": 2,
+      "easeFactor": 2.45,
+      "intervalDays": 1,
+      "nextReviewAt": "2026-05-06T12:00:00.000Z"
+    },
+    "card-26": {
+      "lastReviewedAt": "2026-05-05T14:00:00.000Z",
+      "correctStreak": 3,
+      "timesReviewed": 8,
+      "timesCorrect": 7,
+      "easeFactor": 2.6,
+      "intervalDays": 3,
+      "nextReviewAt": "2026-05-08T14:00:00.000Z"
+    },
+    "card-32": {
+      "lastReviewedAt": null,
+      "correctStreak": 0,
+      "timesReviewed": 0,
+      "timesCorrect": 0,
+      "easeFactor": 2.5,
+      "intervalDays": 0,
+      "nextReviewAt": null
+    }
+  }
+}

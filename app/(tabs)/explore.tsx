@@ -1,112 +1,206 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useMemo, useState } from 'react';
+import {
+  FlatList,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+import type { Card } from '@/data';
+import { getCards, getDecks } from '@/data';
+import { useThemeColor } from '@/hooks/use-theme-color';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Colors } from '@/constants/theme';
 
-export default function TabTwoScreen() {
+function normalizeQuery(q: string): string {
+  return q.trim().toLowerCase();
+}
+
+function cardMatchesQuery(
+  card: Card,
+  q: string,
+  deckTitleLower: string,
+): boolean {
+  if (!q) return true;
+  const front = card.front.toLowerCase();
+  const back = card.back.toLowerCase();
+  const tags = card.tags.join(' ').toLowerCase();
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
+    front.includes(q) ||
+    back.includes(q) ||
+    tags.includes(q) ||
+    deckTitleLower.includes(q)
+  );
+}
+
+export default function GlobalSearchScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const colorScheme = useColorScheme();
+  const [query, setQuery] = useState('');
+
+  const borderColor = useThemeColor(
+    { light: '#E8E8E8', dark: '#2C2C2E' },
+    'text',
+  );
+  const inputBg = useThemeColor(
+    { light: '#F2F2F7', dark: '#1C1C1E' },
+    'background',
+  );
+  const placeholderColor = Colors[colorScheme ?? 'light'].icon;
+
+  const allCards = useMemo(() => [...getCards()], []);
+  const deckTitleById = useMemo(() => {
+    const m = new Map<string, string>();
+    getDecks().forEach((d) => m.set(d.id, d.title));
+    return m;
+  }, []);
+
+  const deckTitleLowerById = useMemo(() => {
+    const m = new Map<string, string>();
+    getDecks().forEach((d) => m.set(d.id, d.title.toLowerCase()));
+    return m;
+  }, []);
+
+  const filtered = useMemo(() => {
+    const q = normalizeQuery(query);
+    if (!q) return allCards;
+    return allCards.filter((c) =>
+      cardMatchesQuery(c, q, deckTitleLowerById.get(c.deckId) ?? ''),
+    );
+  }, [allCards, query, deckTitleLowerById]);
+
+  return (
+    <ThemedView style={styles.screen}>
+      <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
+        <ThemedText type="title">검색</ThemedText>
+        <ThemedText style={styles.sub}>
+          모든 덱의 앞·뒷면·태그·덱 이름에서 검색합니다.
+        </ThemedText>
+      </View>
+
+      <View style={styles.inputWrap}>
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder="검색어 입력"
+          placeholderTextColor={placeholderColor}
+          style={[
+            styles.search,
+            {
+              backgroundColor: inputBg,
+              borderColor,
+              color: Colors[colorScheme ?? 'light'].text,
+            },
+          ]}
+          autoCorrect={false}
+          autoCapitalize="none"
         />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
+      </View>
+
+      <FlatList
+        data={filtered}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={{
+          paddingHorizontal: 16,
+          paddingBottom: insets.bottom + 24,
+          gap: 8,
+        }}
+        ListHeaderComponent={
+          query.trim() ? (
+            <ThemedText style={styles.resultCount}>
+              결과 {filtered.length}건
             </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+          ) : (
+            <ThemedText style={styles.resultCount}>
+              전체 {allCards.length}장 · 검색어를 입력하세요
+            </ThemedText>
+          )
+        }
+        renderItem={({ item }) => (
+          <Pressable
+            onPress={() => router.push(`/deck/${item.deckId}`)}
+            style={({ pressed }) => [
+              styles.cardRow,
+              { borderColor },
+              pressed && styles.cardRowPressed,
+            ]}>
+            <ThemedText style={styles.deckBadge}>
+              {deckTitleById.get(item.deckId) ?? item.deckId}
+            </ThemedText>
+            <ThemedText type="defaultSemiBold" numberOfLines={2}>
+              {item.front}
+            </ThemedText>
+            <ThemedText numberOfLines={1} style={styles.backPreview}>
+              {item.back}
+            </ThemedText>
+          </Pressable>
+        )}
+        ListEmptyComponent={
+          query.trim() ? (
+            <ThemedText style={styles.empty}>결과가 없습니다.</ThemedText>
+          ) : null
+        }
+      />
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
+  screen: {
+    flex: 1,
   },
-  titleContainer: {
-    flexDirection: 'row',
-    gap: 8,
+  header: {
+    paddingHorizontal: 16,
+    paddingBottom: 12,
+    gap: 6,
+  },
+  sub: {
+    opacity: 0.75,
+    fontSize: 15,
+  },
+  inputWrap: {
+    paddingHorizontal: 16,
+    marginBottom: 8,
+  },
+  search: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 16,
+  },
+  resultCount: {
+    marginBottom: 10,
+    opacity: 0.7,
+    fontSize: 14,
+  },
+  cardRow: {
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 14,
+    gap: 4,
+  },
+  cardRowPressed: {
+    opacity: 0.88,
+  },
+  deckBadge: {
+    fontSize: 12,
+    opacity: 0.6,
+    marginBottom: 2,
+  },
+  backPreview: {
+    fontSize: 14,
+    opacity: 0.8,
+  },
+  empty: {
+    textAlign: 'center',
+    marginTop: 24,
+    opacity: 0.7,
   },
 });
