@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import type { Card } from '@/data';
-import { getCardsByDeck, getDecks } from '@/data';
+import { useFlashcardStore } from '@/store';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { Colors } from '@/constants/theme';
@@ -35,6 +35,8 @@ export default function DeckCardsScreen() {
   const insets = useSafeAreaInsets();
   const colorScheme = useColorScheme();
   const [query, setQuery] = useState('');
+  const getDeckById = useFlashcardStore((s) => s.getDeckById);
+  const getCardsByDeckId = useFlashcardStore((s) => s.getCardsByDeckId);
 
   const borderColor = useThemeColor(
     { light: '#E8E8E8', dark: '#2C2C2E' },
@@ -46,14 +48,14 @@ export default function DeckCardsScreen() {
   );
   const placeholderColor = Colors[colorScheme ?? 'light'].icon;
 
-  const deck = useMemo(
-    () => getDecks().find((d) => d.id === deckId),
-    [deckId],
-  );
+  const deck = useMemo(() => (deckId ? getDeckById(deckId) : undefined), [
+    deckId,
+    getDeckById,
+  ]);
 
   const allCards = useMemo(
-    () => (deckId ? [...getCardsByDeck(deckId)] : []),
-    [deckId],
+    () => (deckId ? [...getCardsByDeckId(deckId)] : []),
+    [deckId, getCardsByDeckId],
   );
 
   const filtered = useMemo(() => {

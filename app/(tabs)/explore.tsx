@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import type { Card } from '@/data';
-import { getCards, getDecks } from '@/data';
+import { useFlashcardStore } from '@/store';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { Colors } from '@/constants/theme';
@@ -43,6 +43,8 @@ export default function GlobalSearchScreen() {
   const insets = useSafeAreaInsets();
   const colorScheme = useColorScheme();
   const [query, setQuery] = useState('');
+  const allCards = useFlashcardStore((s) => s.cards);
+  const decks = useFlashcardStore((s) => s.decks);
 
   const borderColor = useThemeColor(
     { light: '#E8E8E8', dark: '#2C2C2E' },
@@ -54,22 +56,21 @@ export default function GlobalSearchScreen() {
   );
   const placeholderColor = Colors[colorScheme ?? 'light'].icon;
 
-  const allCards = useMemo(() => [...getCards()], []);
   const deckTitleById = useMemo(() => {
     const m = new Map<string, string>();
-    getDecks().forEach((d) => m.set(d.id, d.title));
+    decks.forEach((d) => m.set(d.id, d.title));
     return m;
-  }, []);
+  }, [decks]);
 
   const deckTitleLowerById = useMemo(() => {
     const m = new Map<string, string>();
-    getDecks().forEach((d) => m.set(d.id, d.title.toLowerCase()));
+    decks.forEach((d) => m.set(d.id, d.title.toLowerCase()));
     return m;
-  }, []);
+  }, [decks]);
 
   const filtered = useMemo(() => {
     const q = normalizeQuery(query);
-    if (!q) return allCards;
+    if (!q) return [...allCards];
     return allCards.filter((c) =>
       cardMatchesQuery(c, q, deckTitleLowerById.get(c.deckId) ?? ''),
     );

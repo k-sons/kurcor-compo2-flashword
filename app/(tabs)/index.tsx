@@ -4,13 +4,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { getDeckStudySummary, getDecks } from '@/data';
+import { useFlashcardStore } from '@/store';
 import { useThemeColor } from '@/hooks/use-theme-color';
 
 export default function DeckListScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const decks = getDecks();
+  const decks = useFlashcardStore((s) => s.decks);
+  const getDeckStudySummary = useFlashcardStore((s) => s.getDeckStudySummary);
   const borderColor = useThemeColor(
     { light: '#E8E8E8', dark: '#2C2C2E' },
     'text',

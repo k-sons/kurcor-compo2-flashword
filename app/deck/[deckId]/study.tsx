@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { getCardsByDeck, getDecks } from '@/data';
+import { useFlashcardStore } from '@/store';
 import { useThemeColor } from '@/hooks/use-theme-color';
 
 export default function DeckStudyScreen() {
@@ -13,6 +13,9 @@ export default function DeckStudyScreen() {
   const insets = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
   const [showBack, setShowBack] = useState(false);
+  const getDeckById = useFlashcardStore((s) => s.getDeckById);
+  const getCardsByDeckId = useFlashcardStore((s) => s.getCardsByDeckId);
+  const recordReview = useFlashcardStore((s) => s.recordReview);
 
   const borderColor = useThemeColor(
     { light: '#E8E8E8', dark: '#2C2C2E' },
@@ -23,14 +26,14 @@ export default function DeckStudyScreen() {
     'background',
   );
 
-  const deck = useMemo(
-    () => getDecks().find((d) => d.id === deckId),
-    [deckId],
-  );
+  const deck = useMemo(() => (deckId ? getDeckById(deckId) : undefined), [
+    deckId,
+    getDeckById,
+  ]);
 
   const cards = useMemo(
-    () => (deckId ? [...getCardsByDeck(deckId)] : []),
-    [deckId],
+    () => (deckId ? [...getCardsByDeckId(deckId)] : []),
+    [deckId, getCardsByDeckId],
   );
 
   const current = cards[index];
@@ -52,6 +55,18 @@ export default function DeckStudyScreen() {
 
   const toggleFace = () => {
     setShowBack((v) => !v);
+  };
+
+  const markKnown = () => {
+    if (!current) return;
+    recordReview(current.id, 'known');
+    goNext();
+  };
+
+  const markUnknown = () => {
+    if (!current) return;
+    recordReview(current.id, 'unknown');
+    goNext();
   };
 
   if (!deckId || !deck) {
@@ -93,6 +108,27 @@ export default function DeckStudyScreen() {
           {showBack ? current.back : current.front}
         </ThemedText>
       </Pressable>
+
+      <View style={[styles.actionRow, { paddingBottom: insets.bottom + 8 }]}>
+        <Pressable
+          onPress={markUnknown}
+          style={({ pressed }) => [
+            styles.gradeBtn,
+            styles.gradeBtnUnknown,
+            pressed && styles.gradeBtnPressed,
+          ]}>
+          <ThemedText style={styles.gradeBtnText}>몰라요</ThemedText>
+        </Pressable>
+        <Pressable
+          onPress={markKnown}
+          style={({ pressed }) => [
+            styles.gradeBtn,
+            styles.gradeBtnKnown,
+            pressed && styles.gradeBtnPressed,
+          ]}>
+          <ThemedText style={styles.gradeBtnText}>알아요</ThemedText>
+        </Pressable>
+      </View>
 
       <View style={[styles.navRow, { paddingBottom: insets.bottom + 8 }]}>
         <Pressable
@@ -168,6 +204,32 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
     justifyContent: 'space-between',
+    marginTop: 12,
+  },
+  actionRow: {
+    flexDirection: 'row',
+    gap: 12,
+    justifyContent: 'space-between',
+  },
+  gradeBtn: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  gradeBtnKnown: {
+    backgroundColor: '#0a7ea4',
+  },
+  gradeBtnUnknown: {
+    backgroundColor: '#687076',
+  },
+  gradeBtnPressed: {
+    opacity: 0.88,
+  },
+  gradeBtnText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
   },
   navBtn: {
     flex: 1,
