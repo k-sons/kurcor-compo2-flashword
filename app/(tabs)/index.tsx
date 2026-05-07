@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -10,12 +10,33 @@ import { useThemeColor } from '@/hooks/use-theme-color';
 export default function DeckListScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const hasHydrated = useFlashcardStore((s) => s.hasHydrated);
   const decks = useFlashcardStore((s) => s.decks);
   const getDeckStudySummary = useFlashcardStore((s) => s.getDeckStudySummary);
   const borderColor = useThemeColor(
     { light: '#E8E8E8', dark: '#2C2C2E' },
     'text',
   );
+
+  if (!hasHydrated) {
+    return (
+      <ThemedView style={styles.centered}>
+        <ActivityIndicator />
+        <ThemedText style={styles.loadingText}>진행률 불러오는 중…</ThemedText>
+      </ThemedView>
+    );
+  }
+
+  if (decks.length === 0) {
+    return (
+      <ThemedView style={styles.centered}>
+        <ThemedText type="title">덱이 없습니다</ThemedText>
+        <ThemedText style={styles.emptySub}>
+          우선 더미 덱을 넣거나, 덱 추가 화면을 다음 단계로 만들면 좋아요.
+        </ThemedText>
+      </ThemedView>
+    );
+  }
 
   return (
     <ThemedView style={styles.screen}>
@@ -64,6 +85,20 @@ export default function DeckListScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+  },
+  centered: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+    gap: 10,
+  },
+  loadingText: {
+    opacity: 0.7,
+  },
+  emptySub: {
+    opacity: 0.75,
+    textAlign: 'center',
   },
   header: {
     paddingHorizontal: 16,

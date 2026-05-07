@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -13,6 +13,7 @@ export default function DeckStudyScreen() {
   const insets = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
   const [showBack, setShowBack] = useState(false);
+  const hasHydrated = useFlashcardStore((s) => s.hasHydrated);
   const getDeckById = useFlashcardStore((s) => s.getDeckById);
   const getCardsByDeckId = useFlashcardStore((s) => s.getCardsByDeckId);
   const recordReview = useFlashcardStore((s) => s.recordReview);
@@ -68,6 +69,15 @@ export default function DeckStudyScreen() {
     recordReview(current.id, 'unknown');
     goNext();
   };
+
+  if (!hasHydrated) {
+    return (
+      <ThemedView style={styles.centered}>
+        <ActivityIndicator />
+        <ThemedText style={styles.loadingText}>진행률 불러오는 중…</ThemedText>
+      </ThemedView>
+    );
+  }
 
   if (!deckId || !deck) {
     return (
@@ -171,6 +181,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
+    gap: 10,
+  },
+  loadingText: {
+    opacity: 0.7,
   },
   progressLabel: {
     textAlign: 'center',

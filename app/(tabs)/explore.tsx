@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   FlatList,
   Pressable,
   StyleSheet,
@@ -46,6 +47,7 @@ export default function GlobalSearchScreen() {
   const colorScheme = useColorScheme();
   const [query, setQuery] = useState('');
   const [progressFilter, setProgressFilter] = useState<ProgressFilter>('all');
+  const hasHydrated = useFlashcardStore((s) => s.hasHydrated);
   const allCards = useFlashcardStore((s) => s.cards);
   const decks = useFlashcardStore((s) => s.decks);
   const progressByCardId = useFlashcardStore((s) => s.progressByCardId);
@@ -87,6 +89,15 @@ export default function GlobalSearchScreen() {
       return progressFilter === 'seen' ? seen : !seen;
     });
   }, [allCards, deckTitleLowerById, progressByCardId, progressFilter, query]);
+
+  if (!hasHydrated) {
+    return (
+      <ThemedView style={styles.centered}>
+        <ActivityIndicator />
+        <ThemedText style={styles.loadingText}>진행률 불러오는 중…</ThemedText>
+      </ThemedView>
+    );
+  }
 
   return (
     <ThemedView style={styles.screen}>
@@ -217,6 +228,16 @@ function renderProgressText(progress: { timesReviewed: number; timesCorrect: num
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+  },
+  centered: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+    gap: 10,
+  },
+  loadingText: {
+    opacity: 0.7,
   },
   header: {
     paddingHorizontal: 16,

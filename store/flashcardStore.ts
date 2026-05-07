@@ -92,10 +92,9 @@ export const useFlashcardStore = create<FlashcardState>()(
       name: 'flashword-store-v1',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({ progressByCardId: state.progressByCardId }),
-      onRehydrateStorage: () => (state, _error) => {
-        if (state) {
-          state.hasHydrated = true;
-        }
+      // 직접 state를 mutate하면 Zustand가 구독자에게 알리지 않아 hasHydrated가 false로 남을 수 있음
+      onRehydrateStorage: () => () => {
+        useFlashcardStore.setState({ hasHydrated: true });
       },
     },
   ),
